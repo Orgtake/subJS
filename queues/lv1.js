@@ -55,7 +55,32 @@ class Emoticon {
 }
 class Firework {
   constructor(celebration) {
-    console.log("\n      .' |\n    .'   |\n    /\`-._'\n   /   /\n  /   /\n /   /\n(\`-./\n )\n'\n" + celebration);
+    console.log("      .' |\n    .'   |\n    /`-._'\n   /   /\n  /   /\n /   /\n(`-./\n )\n'\n" + celebration);
+  }
+}
+class InstancePreview {
+  #instance;
+  constructor(qClass, ...args) {
+    this.#instance = new qClass(...args);
+  }
+  get instancePrototype() {
+    return Object.getPrototypeOf(this.#instance);
+  }
+  get iterator() {
+    return this.#instance[Symbol.iterator];
+  }
+  *[Symbol.iterator]() {
+    if (!this.#instance[Symbol.iterator]) { yield undefined; return; }
+    yield* this.#instance;
+  }
+  get preview() {
+    return this.#instance;
+  }
+  get class() {
+    return this.#instance.constructor;
+  }
+  get isList() {
+    return this.#instance instanceof Array;
   }
 }
 
@@ -83,7 +108,7 @@ const type = str => /^(?:null|undefined)$/.test(str)
     ? "lowercase"
     : /^[A-Z]+$/.test(str)
       ? "uppercase"
-      : /^[-+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(str)
+      : /^[-+]{0,}?\d+(?:\.\d+)?(?:[eE][+-]{0,}\d+)?$/.test(str)
         ? "number"
         : /^[a-zA-Z]+$/.test(str)
           ? "mixed"
@@ -192,6 +217,56 @@ const regexpFormat = str => str.replace(/[.*+?^${}()|[\]\\]/g, (_, char) => "\\$
 const timesAppears = (appear, str) => [...
   str.matchAll(new RegExp(regexpFormat(appear), "g"))
 ].length;
+const containsMD = str =>
+  /(?:\*+.*?\*+|_+.*?_+|`+.*?`+|~~.*?~~|# {1,6}|> .*?|-+ .*?|1\. .*?|!?\[.*?\]\(.*?\)|---|\$\$.*?\$\$|\\\[.*?\\\]|\\\(.*?\\\)|\|---(?:\|---)+\||- \[[ x]\])/.test(str)
+;
+const indexInfo = (indexGetter, str) => ({
+  first: {
+    start: str.indexOf(indexGetter),
+    end: str.indexOf(indexGetter) + indexGetter.length - 1
+  },
+  final: {
+    start: str.lastIndexOf(indexGetter),
+    end: str.lastIndexOf(indexGetter) + indexGetter.length - 1
+  },
+  ff: [
+    indexGetter[0],
+    indexGetter[indexGetter.length - 1]
+  ]
+});
+const positionInfo = (indexGetter, str) => ({
+  first: {
+    start: str.indexOf(indexGetter) + 1,
+    end: str.indexOf(indexGetter) + indexGetter.length
+  },
+  final: {
+    start: str.lastIndexOf(indexGetter) + 1,
+    end: str.lastIndexOf(indexGetter) + indexGetter.length
+  },
+  ff: [
+    indexGetter[0],
+    indexGetter[indexGetter.length - 1]
+  ]
+});
+const degreeSin = x => {
+  const r = Math.sin(x * Math.PI / 180);
+  return Math.abs(r) < 1e-12 ? 0 : r;
+}
+const sinBase2Remainder = x => degreeSin(90 * x);
+const roundDecPlaces = (decPlaces, x) => Number(x.toFixed(decPlaces));
+const lenIntoArr = (qClass, incLength, props = index => index) => {
+  const instance = new qClass(incLength);
+  for (let i = 0; i < incLength; i++) {
+    instance[i] = props(i);
+  }
+  return instance;
+}
+const revokedProxy = (obj, target) => {
+  const { proxy, revoke } = Proxy.revocable(obj, target);
+  revoke();
+  return proxy;
+}
+const removeTrailingSemicolons = code => code.replace(/;$/gm, "");
 
 console.log(randomize("Hello"));
 console.log(randomizeFive("Hello"));
@@ -203,6 +278,7 @@ console.log(createBlankClass("Hello"));
 console.log(isValidJsIdentifier("helloWorld"));
 console.log(isValidGeneralIdentifier("hello-world"));
 console.log(type("#fffa4faa"));
+console.log(type("-+56.23E32"))
 console.log(unicodeChar(72));
 console.log(charsOf("Hello"));
 console.log(charCodesOf("Hello"));
@@ -222,3 +298,15 @@ console.log(new Firework("Happy christmas and happy new year 2027"));
 console.log(parts(3, "abcdefg"));
 console.log(regexpFormat("Hello, world/////3(2-1)#-#+&$;3-3(#;2(2/1)#!$)"));
 console.log(timesAppears("l", "Hello, world!"));
+console.log(containsMD("- [ ] Hello"))
+const str = "if you owned this or if you have a cookie or if nothing happened";
+const other = "hmm Hello, world! Hello, world! Hello, world!";
+console.log(indexInfo("if", str));
+console.log(positionInfo("if", str));
+console.log(indexInfo("Hello", other));
+console.log(other[36]);
+console.log(roundDecPlaces(2, degreeSin(30)));
+const instance = new InstancePreview(Number, 4);
+console.log(instance.class);
+console.log(lenIntoArr(Uint8Array, 5, index => index + 257));
+console.log(revokedProxy({hello: "world"}, {}));
