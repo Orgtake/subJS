@@ -294,7 +294,7 @@ console.log(int(56.5340));
 console.log(strFloat(5));
 console.log(sqrtUntilOne(654));
 console.log(new Emoticon(null, true, "{bullet}", "{bullet}", "{cute}", null).emoticon);
-console.log(new Firework("Happy christmas and happy new year 2027"));
+console.log(new Firework("Happy new year 2027"));
 console.log(parts(3, "abcdefg"));
 console.log(regexpFormat("Hello, world/////3(2-1)#-#+&$;3-3(#;2(2/1)#!$)"));
 console.log(timesAppears("l", "Hello, world!"));
